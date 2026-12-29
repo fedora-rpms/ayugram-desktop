@@ -1,0 +1,30 @@
+Use the system libyuv for the Linux packaged build. Keep the webrtc
+target's interface so that consumers still get the correct link flags.
+
+--- a/Telegram/ThirdParty/tg_owt/cmake/libyuv.cmake
++++ b/Telegram/ThirdParty/tg_owt/cmake/libyuv.cmake
+@@ -1,3 +1,12 @@
++if (TG_OWT_PACKAGED_BUILD AND CMAKE_SYSTEM_NAME STREQUAL "Linux")
++    find_package(PkgConfig REQUIRED)
++    pkg_check_modules(LIBYUV REQUIRED IMPORTED_TARGET libyuv)
++    add_library(libyuv INTERFACE)
++    add_library(tg_owt::libyuv ALIAS libyuv)
++    target_link_libraries(libyuv INTERFACE PkgConfig::LIBYUV)
++    return()
++endif()
++
+ add_library(libyuv OBJECT EXCLUDE_FROM_ALL)
+ init_target(libyuv)
+ add_library(tg_owt::libyuv ALIAS libyuv)
+--- a/Telegram/ThirdParty/tg_owt/cmake/tg_owtConfig.cmake
++++ b/Telegram/ThirdParty/tg_owt/cmake/tg_owtConfig.cmake
+@@ -6,4 +6,9 @@
+     find_dependency(Crc32c)
+ endif()
+ 
++if (CMAKE_SYSTEM_NAME STREQUAL "Linux")
++    find_dependency(PkgConfig)
++    pkg_check_modules(LIBYUV REQUIRED IMPORTED_TARGET libyuv)
++endif()
++
+ include("${CMAKE_CURRENT_LIST_DIR}/tg_owtTargets.cmake")
