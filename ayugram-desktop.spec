@@ -5,7 +5,7 @@
 
 Name:           ayugram-desktop
 Version:        7.2.9
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Telegram desktop client with additional customization and privacy options
 
 # See LEGAL for the OpenSSL linking exception and the MicroTeX font
@@ -26,6 +26,9 @@ Patch1:         tg-owt-system-libyuv.patch
 Patch2:         tg-owt-gcc16.patch
 # Downstream: use the public ICU APIs for AyuGram regex filters.
 Patch3:         ayugram-system-icu.patch
+# OpenSSL 4 makes ASN1_TIME opaque. These accessors also work with OpenSSL 3.
+# https://github.com/desktop-app/tg_owt/commit/19d51d3c19632a63fdbe17c62f10332d978cb940
+Patch4:         tg-owt-openssl4.patch
 
 ExclusiveArch:  x86_64
 BuildRequires:  boost-devel
@@ -150,6 +153,7 @@ mv tg_owt-%{owt_commit} Telegram/ThirdParty/tg_owt
 %patch -P 1 -p1
 %patch -P 2 -p1 -d Telegram/ThirdParty/tg_owt
 %patch -P 3 -p1
+%patch -P 4 -p1 -d Telegram/ThirdParty/tg_owt
 
 # Use system libraries, including libdispatch for the crl backend.
 rm -rf Telegram/ThirdParty/{GSL,QR,TooManyCooks,expected,fcitx5-qt,hime,hunspell,kcoreaddons,kimageformats,libcbor,libfido2,lz4,nimf,range-v3,xxHash}
@@ -232,5 +236,8 @@ appstream-util validate-relax --nonet "%{buildroot}%{_metainfodir}/%{app_id}.met
 %{_metainfodir}/%{app_id}.metainfo.xml
 
 %changelog
+* Wed Dec 30 2026 Codex <codex@openai.com> - 7.2.9-2
+- Backport the tg_owt certificate expiry fix for OpenSSL 4.
+
 * Tue Dec 29 2026 Codex <codex@openai.com> - 7.2.9-1
 - Package AyuGram Desktop for Fedora with system ICU, ada, tde2e and tlottie.
