@@ -1,0 +1,19 @@
+Subject: Pass a named VP9 buffer span to absl::c_fill
+
+Abseil 20260526 and earlier take the destination as C&. Keep the
+non-owning span alive for the call and only zero newly added bytes.
+This also works with the forwarding reference in Abseil 20260817.
+
+Upstream-Status: Pending
+Source: https://github.com/desktop-app/tg_owt/blob/6ead2b16525ec47a88c5fabce5169c5267577df7/src/modules/video_coding/codecs/vp9/vp9_frame_buffer_pool.cc
+
+--- a/Telegram/ThirdParty/tg_owt/src/modules/video_coding/codecs/vp9/vp9_frame_buffer_pool.cc
++++ b/Telegram/ThirdParty/tg_owt/src/modules/video_coding/codecs/vp9/vp9_frame_buffer_pool.cc
+@@ -43,5 +43,6 @@
+   // libvpx requires the frame buffer callback to zero the memory it hands out.
+   if (size > old_size) {
+-    absl::c_fill(std::span(data_).subspan(old_size), 0);
++    auto added = std::span(data_).subspan(old_size);
++    absl::c_fill(added, 0);
+   }
+ }

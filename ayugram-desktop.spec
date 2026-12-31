@@ -4,7 +4,7 @@
 
 Name:           ayugram-desktop
 Version:        7.6.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Telegram desktop client with additional customization and privacy options
 
 # See LEGAL for the OpenSSL linking exception and the tmath font
@@ -23,6 +23,8 @@ Patch1:         ayugram-system-icu.patch
 Patch2:         ayugram-widget-helper.patch
 # Avoid GCC 16 vector resize diagnostics in the pinned SFrame sources.
 Patch3:         sframe-gcc16-vector-operations.patch
+# Abseil before 20260817 requires an lvalue destination for c_fill.
+Patch4:         tg-owt-vp9-absl-span.patch
 
 ExclusiveArch:  x86_64
 BuildRequires:  boost-devel
@@ -264,6 +266,9 @@ appstream-util validate-relax --nonet "%{buildroot}%{_metainfodir}/%{app_id}.met
 %{_metainfodir}/%{app_id}.metainfo.xml
 
 %changelog
+* Thu Dec 31 2026 Codex <codex@openai.com> - 7.6.0-2
+- Fix VP9 frame buffer initialization with system Abseil 20260526.
+
 * Thu Dec 31 2026 Codex <codex@openai.com> - 7.6.0-1
 - Update AyuGram Desktop to 7.6.0 and refresh WebRTC and SFrame.
 - Prepare locked Rust sources in the SRPM and build the widget helper offline.
