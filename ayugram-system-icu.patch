@@ -6,7 +6,7 @@ Retain the static implementation define for the standalone build only.
 
 --- a/Telegram/CMakeLists.txt
 +++ b/Telegram/CMakeLists.txt
-@@ -22,8 +22,14 @@
+@@ -23,8 +23,14 @@
  add_subdirectory(codegen)
  
  # AyuGram filters
@@ -23,7 +23,7 @@ Retain the static implementation define for the standalone build only.
  
  get_filename_component(src_loc SourceFiles REALPATH)
  get_filename_component(res_loc Resources REALPATH)
-@@ -2613,7 +2619,6 @@
+@@ -3605,7 +3611,6 @@
      TDESKTOP_API_ID=${TDESKTOP_API_ID}
      TDESKTOP_API_HASH=${TDESKTOP_API_HASH}
      G_LOG_DOMAIN="Telegram"

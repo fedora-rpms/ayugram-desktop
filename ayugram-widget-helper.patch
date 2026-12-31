@@ -1,0 +1,16 @@
+Subject: Keep the packaged widget helper private to AyuGram
+
+Use the same directory for installation and the relative path compiled
+into the client. The Telegram Desktop RPM owns the upstream location.
+
+--- a/Telegram/cmake/telegram_widget_helper.cmake
++++ b/Telegram/cmake/telegram_widget_helper.cmake
+@@ -242,6 +242,6 @@
+             file(RELATIVE_PATH widget_helper_folder
+                 "${CMAKE_INSTALL_FULL_BINDIR}"
+-                "${CMAKE_INSTALL_FULL_LIBEXECDIR}/TelegramDesktop")
+-            set(widget_helper_destination "${CMAKE_INSTALL_LIBEXECDIR}/TelegramDesktop")
++                "${CMAKE_INSTALL_FULL_LIBEXECDIR}/AyuGramDesktop")
++            set(widget_helper_destination "${CMAKE_INSTALL_LIBEXECDIR}/AyuGramDesktop")
+             set(widget_helper_pinned OFF)
+         endif()

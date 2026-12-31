@@ -18,8 +18,8 @@ target's interface so that consumers still get the correct link flags.
  add_library(tg_owt::libyuv ALIAS libyuv)
 --- a/Telegram/ThirdParty/tg_owt/cmake/tg_owtConfig.cmake
 +++ b/Telegram/ThirdParty/tg_owt/cmake/tg_owtConfig.cmake
-@@ -6,4 +6,9 @@
-     find_dependency(Crc32c)
+@@ -3,4 +3,9 @@
+     find_dependency(absl @absl_VERSION@)
  endif()
  
 +if (CMAKE_SYSTEM_NAME STREQUAL "Linux")

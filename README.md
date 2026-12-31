@@ -1,6 +1,6 @@
 # AyuGram Desktop for Fedora
 
-RPM packaging for [AyuGram Desktop 7.2.9](https://github.com/AyuGram/AyuGramDesktop/releases/tag/v7.2.9).
+RPM packaging for [AyuGram Desktop 7.6.0](https://github.com/AyuGram/AyuGramDesktop/releases/tag/v7.6.0).
 Targets Fedora 44, Fedora 45 and Rawhide on x86_64 with Fedora updates enabled.
 
 ## Copr SCM settings
@@ -22,29 +22,27 @@ The client installs as `/usr/bin/AyuGram` with the desktop and D-Bus ID
 ## Build the source RPM locally on Fedora
 
 ```bash
-sudo dnf install make rpm-build /usr/bin/curl /usr/bin/sha256sum
+sudo dnf install make rpm-build python3 /usr/bin/curl cargo rust patch tar zstd
 make -f .copr/Makefile srpm spec=ayugram-desktop.spec outdir="$PWD/srpm"
 ```
 
-The Makefile reads the expanded source URLs from the spec. It downloads the
-full release archive with submodules and the exact `desktop-app/tg_owt`
-revision used by AyuGram. Both archives are checked against
-`upstream-sources.sha256` before SRPM creation and again during RPM preparation.
+## Source preparation
 
-## Dependencies and updates
+The Makefile reads the version from the spec and runs `download-sources.py`.
+The [manifest](sources-7.6.0.json) pins the full AyuGram release, WebRTC,
+SFrame, Rust sources and the upstream wallet patch by SHA-256. The script
+removes unused libraries and binaries, then creates two archives for the
+SRPM. Do not commit generated archives or a Cargo vendor directory.
 
-Fedora supplies Qt 6, KF6, FFmpeg Free, ICU, ada, tde2e, tlottie, libdispatch,
-Abseil, libyuv, libSRTP and CRC32C. In particular, `tlottie-devel` comes from
-the updates repository on Fedora 44 and 45. The system library provides the
-BGRA renderer required by this release. No Cargo downloads are needed.
+The build uses system Qt 6 (including Qt XML), ICU, libyuv, dav1d, ada and
+tde2e. WebRTC checks for Abseil >= 20260107 and libSRTP >= 2.8.0 and uses
+its pinned sources when the installed versions are older.
+The build links tlottie, wallet-engine, TinyASR, TinyLID, tmath and tmarkdown
+as one static library so that the client has a single Rust runtime.
+The matching widget helper lives under `%{_libexecdir}/AyuGramDesktop/`
+to allow installation alongside Telegram Desktop.
 
-The build uses a private static WebRTC library. Its CMake targets are read
-directly from the build directory. The release includes the patched cmark-gfm
-parser, the MicroTeX renderer and fonts, and other client-specific sources
-listed under `Provides: bundled(...)` in the spec.
-
-When updating, check the [upstream build recipe](https://github.com/AyuGram/AyuGramDesktop/blob/v7.2.9/Telegram/build/prepare/prepare.py),
-refresh the archive checksums and recheck the system library APIs. Drop the
-[GCC 16 fix](https://github.com/desktop-app/tg_owt/commit/9826d0e27894a575a63d4b15b2acf8e749e3da67)
-once the pinned WebRTC revision includes it. The GSL and libyuv changes and
-desktop integration are based on the [Tumbleweed package](https://src.opensuse.org/Vertigo.Red/ayugram-desktop).
+When updating, compare [the upstream build recipe](https://github.com/AyuGram/AyuGramDesktop/blob/v7.6.0/Telegram/build/prepare/prepare.py)
+with the source manifest and the two Fedora lockfiles. The widget lockfile
+ships in the full release. The source preparation step checks all three
+dependency graphs with an empty offline Cargo cache before packaging.
