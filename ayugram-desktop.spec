@@ -4,7 +4,7 @@
 
 Name:           ayugram-desktop
 Version:        7.6.0
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Telegram desktop client with additional customization and privacy options
 
 # See LEGAL for the OpenSSL linking exception and the tmath font
@@ -27,6 +27,7 @@ Patch3:         sframe-gcc16-vector-operations.patch
 Patch4:         tg-owt-vp9-absl-span.patch
 
 ExclusiveArch:  x86_64
+BuildRequires:  binutils
 BuildRequires:  boost-devel
 BuildRequires:  cargo
 BuildRequires:  cmake >= 3.25
@@ -233,10 +234,27 @@ cmake --build build-owt --parallel %{_smp_build_ncpus}
     -DDESKTOP_APP_DISABLE_AUTOUPDATE=ON \
     -DDESKTOP_APP_DISABLE_CRASH_REPORTS=ON \
     -DDESKTOP_APP_DISABLE_QT_PLUGINS=ON
+
+# CMake builds the widget helper in a separate Cargo workspace.
+export CARGO_PROFILE_RELEASE_DEBUG=1
 %cmake_build
 
 %install
 %cmake_install
+
+# Check both ELF files before RPM splits off the debug information.
+for binary in "%{buildroot}%{_bindir}/AyuGram" \
+              "%{buildroot}%{_libexecdir}/AyuGramDesktop/TelegramWidgetHelper"; do
+    if ! readelf -SW "$binary" | awk '
+        / \.debug_info / { info = 1 }
+        / \.debug_line / { lines = 1 }
+        END { exit !(info && lines) }
+    '; then
+        echo "Missing DWARF information or line tables in $binary" >&2
+        exit 1
+    fi
+done
+
 # With the updater disabled InstallLauncher() already skips per-user
 # launchers. Keep the URL handler and Quit action intact.
 sed -i 's/^Exec=env DESKTOPINTEGRATION=1 AyuGram /Exec=AyuGram /' \
@@ -266,6 +284,10 @@ appstream-util validate-relax --nonet "%{buildroot}%{_metainfodir}/%{app_id}.met
 %{_metainfodir}/%{app_id}.metainfo.xml
 
 %changelog
+* Fri Jan 01 2027 Codex <codex@openai.com> - 7.6.0-3
+- Request Rust debug information for the widget helper and verify DWARF
+  sections in both executables before RPM extracts the debug symbols.
+
 * Thu Dec 31 2026 Codex <codex@openai.com> - 7.6.0-2
 - Fix VP9 frame buffer initialization with system Abseil 20260526.
 
